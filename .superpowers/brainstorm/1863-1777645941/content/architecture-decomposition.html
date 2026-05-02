@@ -1,0 +1,107 @@
+<h2>Hermes 蜂群系统 — 子系统分解</h2>
+<p class="subtitle">项目包含 6 个独立子系统，建议分阶段构建。以下是整体架构概览。</p>
+
+<div class="section">
+  <h3>整体架构图</h3>
+  <div class="mockup">
+    <div class="mockup-header">Hermes 系统架构总览</div>
+    <div class="mockup-body">
+      <pre style="font-size:13px;line-height:1.6;margin:0;background:#1e1e2e;color:#cdd6f4;padding:20px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+┌─────────────────────────────────────────────────────────┐
+│                    前端 Web UI 层                         │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────────┐   │
+│  │ 蜂群可视化 │  │ Agent对话 │  │ 后端管理数据看板      │   │
+│  │ (点击交互) │  │ 聊天窗口  │  │ (视频数据/日志/监控)  │   │
+│  └──────────┘  └──────────┘  └──────────────────────┘   │
+└────────────────────────┬────────────────────────────────┘
+                         │ WebSocket / REST API
+┌────────────────────────┴────────────────────────────────┐
+│                    后端 API 网关层                         │
+│  ┌──────────┐  ┌──────────┐  ┌──────────────────────┐   │
+│  │ 消息路由  │  │ 事件总线  │  │ 任务调度 & 监控       │   │
+│  └──────────┘  └──────────┘  └──────────────────────┘   │
+└────────────────────────┬────────────────────────────────┘
+                         │
+┌────────────────────────┴────────────────────────────────┐
+│                  蜂群引擎 (Swarm Engine)                   │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌───────┐ │
+│  │CEO     │ │文案    │ │创意    │ │剪辑    │ │配音   │ │
+│  │Agent   │ │Agent   │ │Agent   │ │Agent   │ │Agent  │ │
+│  └────────┘ └────────┘ └────────┘ └────────┘ └───────┘ │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌───────┐ │
+│  │发布    │ │设计    │ │开发    │ │数据    │ │项目   │ │
+│  │Agent   │ │Agent   │ │Agent   │ │分析    │ │管理   │ │
+│  └────────┘ └────────┘ └────────┘ └────────┘ └───────┘ │
+│                                                          │
+│  CEO Agent 负责调度、督促、协调所有子 Agent                │
+└────────────────────────┬────────────────────────────────┘
+                         │
+┌────────────────────────┴────────────────────────────────┐
+│                  视频生产流水线 (Pipeline)                  │
+│  创意 → 文案 → AI生成素材 → 配音 → 剪辑合成 → 发布       │
+└────────────────────────┬────────────────────────────────┘
+                         │
+┌────────────────────────┴────────────────────────────────┐
+│              云模型 API 层 (可插拔)                        │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────────┐   │
+│  │文本生成 │ │图片生成 │ │语音合成 │ │视频生成/剪辑    │   │
+│  │(LLM)   │ │(Img AI)│ │(TTS)   │ │(Video API)    │   │
+│  └────────┘ └────────┘ └────────┘ └────────────────┘   │
+└─────────────────────────────────────────────────────────┘</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>6 个子系统，按依赖关系排列</h3>
+</div>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="subsys1">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>蜂群引擎核心 (Swarm Engine)</h3>
+      <p>多Agent框架：CEO调度、子Agent角色定义、消息传递、任务分配、进度督促。这是整个系统的心脏。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="subsys2">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>云模型 API 集成层</h3>
+      <p>封装主流云端AI API：文本(DeepSeek/通义等)、图片生成、TTS语音合成、视频处理。可插拔设计，支持切换模型。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="subsys3">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>视频生产流水线</h3>
+      <p>端到端视频制作：文案撰写 → AI素材生成 → 配音 → 字幕 → 转场/背景 → 剪辑合成 → 成品输出。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="subsys4">
+    <div class="letter">4</div>
+    <div class="content">
+      <h3>后端 API + 数据管理面板</h3>
+      <p>RESTful API、WebSocket实时通信、数据库设计、视频任务数据看板、日志监控、历史记录管理。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="subsys5">
+    <div class="letter">5</div>
+    <div class="content">
+      <h3>蜂群可视化前端 (Swarm UI)</h3>
+      <p>React/Vue 构建的可交互蜂群界面：点击每个Agent独立对话、任务进度可视化、CEO发号施令入口。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="subsys6">
+    <div class="letter">6</div>
+    <div class="content">
+      <h3>自动发布集成</h3>
+      <p>对接各大平台API（B站、抖音、YouTube等），自动上传视频、填写标题/标签/描述。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p><strong>建议构建顺序：</strong> 1 → 2 → 3 → 4 → 5 → 6。每个子系统有独立的设计文档和实现计划。</p>
+  <p>现在我们先聚焦第 1 个子系统 — <strong>蜂群引擎核心</strong>，还是你想调整这个分解？</p>
+</div>

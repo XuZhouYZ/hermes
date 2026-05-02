@@ -1,0 +1,128 @@
+<h2>Hermes 三层指挥链 + 蜂群引擎方案选择</h2>
+<p class="subtitle">Hermes(老板) → CEO(总裁) → 子Agent(员工) 三层架构</p>
+
+<div class="section">
+  <h3>完整三层架构</h3>
+  <div class="mockup">
+    <div class="mockup-header">Hermes 主控 → CEO 调度 → 10子Agent执行</div>
+    <div class="mockup-body">
+      <pre style="font-size:11px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+                          ┌──────────────────────────┐
+                          │       👤 用户 (你)         │
+                          │  "生成网络运维视频,8点发"   │
+                          └────────────┬─────────────┘
+                                       │
+                                       ▼
+╔══════════════════════════════════════════════════════════════╗
+║                    🔱 HERMES AGENT (主控)                     ║
+║                                                              ║
+║  ┌──────────────────────────────────────────────────────┐   ║
+║  │  核心职责                                             │   ║
+║  │  📍 接收用户所有指令                                    │   ║
+║  │  📍 自动/手动模式 一键切换                              │   ║
+║  │  📍 设定任务期限，督促CEO按时完成                       │   ║
+║  │  📍 用户对话窗口 (你直接对话的对象)                     │   ║
+║  │  📍 决定启动/停止/重组蜂群                              │   ║
+║  │  📍 最终质量把关，不合格发回重做                        │   ║
+║  └──────────────────────────────────────────────────────┘   ║
+║                                                              ║
+║  督促机制：                                                  ║
+║  ┌─────────────────────────────────────────────────────┐    ║
+║  │ ⏰ CEO超时未汇报 → Hermes发送催促                     │    ║
+║  │ ⚠️ 子Agent卡住   → CEO上报 → Hermes决定重分配/重试   │    ║
+║  │ 📊 进度汇总      → Hermes推送到前端可视化             │    ║
+║  └─────────────────────────────────────────────────────┘    ║
+╚══════════════════════════════════════════════════════════════╝
+                                       │
+                                       │ 下达任务 + 设定期限 + 督促进度
+                                       ▼
+╔══════════════════════════════════════════════════════════════╗
+║                    👔 CEO AGENT (执行总裁)                     ║
+║                                                              ║
+║  ┌──────────────────────────────────────────────────────┐   ║
+║  │  核心职责                                             │   ║
+║  │  📍 接收Hermes任务指令，拆解为子任务                   │   ║
+║  │  📍 制定执行计划 (谁先做、谁并行)                      │   ║
+║  │  📍 调度10个子Agent，分配具体工作                      │   ║
+║  │  📍 实时跟踪子Agent进度，汇总汇报Hermes                │   ║
+║  │  📍 协调Agent间依赖关系 (文案完了→配音开始)            │   ║
+║  │  📍 处理子Agent间冲突和协作                            │   ║
+║  └──────────────────────────────────────────────────────┘   ║
+║                                                              ║
+║  消息协议 (Event-Driven Message Bus)：                        ║
+║  ┌─────────────────────────────────────────────────────┐    ║
+║  │ task:create   → 下发新任务                           │    ║
+║  │ task:progress → Agent汇报进度                        │    ║
+║  │ task:complete → Agent完成交付物                      │    ║
+║  │ task:blocked  → Agent遇到阻塞                        │    ║
+║  │ task:timeout  → Hermes/Hermes检测超时               │    ║
+║  └─────────────────────────────────────────────────────┘    ║
+╚══════════════════════════════════════════════════════════════╝
+           │          │          │          │          │
+    ┌──────▼──┐ ┌────▼───┐ ┌───▼────┐ ┌──▼─────┐ ┌──▼──────┐
+    │ ✍️ 文案  │ │ 💡 创意 │ │ 🎨 设计 │ │ 🎤 配音 │ │ ✂️ 剪辑  │
+    │  Agent  │ │  Agent  │ │  Agent  │ │  Agent  │ │  Agent   │
+    │         │ │         │ │         │ │         │          │
+    │ 写脚本  │ │视频创意 │ │视觉设计 │ │语音合成 │ │视频合成  │
+    │ 标题    │ │分镜构思 │ │素材制作 │ │音色选择 │ │转场特效  │
+    │ 描述    │ │热点追踪 │ │封面图   │ │字幕生成 │ │调色输出  │
+    └────┬────┘ └────┬───┘ └───┬────┘ └──┬─────┘ └────┬─────┘
+         │          │         │         │          │
+    ┌────▼────┐ ┌───▼────┐ ┌──▼────┐ ┌──▼─────┐ ┌──▼──────┐
+    │ 🚀 发布 │ │ 📊 数据 │ │ 👔 项目 │ │ 👨‍💻 开发 │ │ 🎯 主事  │
+    │  Agent  │ │ 分析    │ │ 管理   │ │  Agent  │ │  Agent   │
+    │         │ │  Agent  │ │  Agent  │ │         │ │          │
+    │多平台   │ │数据回收 │ │进度管理 │ │技术落地 │ │万金油    │
+    │账号管理 │ │分析复盘 │ │资源协调 │ │API对接  │ │缺啥补啥  │
+    │定时发布 │ │AI建议   │ │风险预警 │ │工具开发 │ │兜底支持  │
+    └─────────┘ └────────┘ └────────┘ └────────┘ └─────────┘</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>蜂群引擎技术方案对比</h3>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="planA" onclick="toggleSelect(this)" style="border: 2px solid #00e5ff;">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>⭐ 事件驱动消息总线 (推荐)</h3>
+      <p><strong>Python asyncio + Redis Pub/Sub + WebSocket</strong></p>
+      <p>CEO发布任务到消息总线 → 子Agent订阅自己负责的任务 → 独立异步Worker → 前端通过WebSocket实时订阅进度</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>Agent完全解耦，并行工作</li><li>前端实时可视化天然支持</li><li>单点故障不影响全局</li><li>易扩展新Agent角色</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>消息协议需预先定义</li><li>调试比同步调用复杂</li><li>需处理超时和重试</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="planB" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>管道链式调用</h3>
+      <p><strong>Python 同步/异步串行链</strong></p>
+      <p>CEO按固定顺序串行调用子Agent，每个完成后返回，CEO再调用下一个</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>逻辑简单，易调试</li><li>强一致性追溯</li><li>实现速度快</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>无法并行，耗时长</li><li>CEO是单点和瓶颈</li><li>不支持灵活重组工作流</li><li>可视化体验差</li></ul></div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="planC" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>LangGraph 框架</h3>
+      <p><strong>LangGraph StateGraph Agent</strong></p>
+      <p>用LangGraph构建Agent状态图，节点=Agent角色，边=任务流转</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>优点</h4><ul><li>内置状态管理和记忆</li><li>社区生态和调试工具</li><li>快速原型开发</li></ul></div>
+        <div class="cons"><h4>缺点</h4><ul><li>框架锁定，定制受限</li><li>框架升级可能破坏兼容</li><li>自定义通信协议支持差</li></ul></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p>请在浏览器中点击选择方案（点击卡片即可选中），推荐 <strong>方案 A</strong>（已被高亮）。选好后告诉我！</p>
+</div>

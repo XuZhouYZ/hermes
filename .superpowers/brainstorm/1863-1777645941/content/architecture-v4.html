@@ -1,0 +1,163 @@
+<h2>架构 V4 — 新增矩阵账号 + 数据复盘</h2>
+<p class="subtitle">矩阵账号自动生成、跨平台分发、数据回收与分析闭环</p>
+
+<div class="section">
+  <h3>1. 矩阵账号管理</h3>
+  <div class="mockup">
+    <div class="mockup-header">自媒体矩阵 — 多平台多账号</div>
+    <div class="mockup-body">
+      <pre style="font-size:12px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+┌────────────────────────────────────────────────────────────┐
+│                    Hermes 矩阵管理中心                      │
+├────────────────────────────────────────────────────────────┤
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
+│  │ 账号组 A  │  │ 账号组 B  │  │ 账号组 C  │  │ 账号组 D  │  │
+│  │ (科技类)  │  │ (运维类)  │  │ (编程类)  │  │ (通用类)  │  │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘  │
+├────────────────────────────────────────────────────────────┤
+│                            │                               │
+│  账号组 A (科技类) 展开      │  每个账号组包含 8 平台账号     │
+│  ┌────────────────────────┐ │                              │
+│  │ 🅱️  B站_科技号   ✅正常  │ │  B站 │ 抖音 │ YouTube │ 公众号│
+│  │ 🎵 抖音_科技号   ✅正常  │ │  ─────┼──────┼────────┼──────│
+│  │ ▶️  YT_TechGo    ✅正常  │ │  头条 │ 快手 │ 西瓜视频│ 小红书│
+│  │ 💬 公众号_科技圈 ⚠️过期  │ │                              │
+│  │ 📰 头条_科技前沿 ✅正常  │ │  [🤖 一键自动生成新账号]       │
+│  │ 🎬 快手_科技控   ✅正常  │ │  [📋 批量导入账号信息]         │
+│  │ 🍉 西瓜_科技派   🔴异常  │ │                              │
+│  │ 📕 小红书_科技说 ✅正常  │ │                              │
+│  └────────────────────────┘ │                              │
+└────────────────────────────────────────────────────────────┘</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>2. 数据复盘闭环</h3>
+  <div class="mockup">
+    <div class="mockup-header">视频发布 → 数据回收 → 分析 → 指导下次创作</div>
+    <div class="mockup-body">
+      <pre style="font-size:12px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+                    ┌──────────────────┐
+                    │   AI 视频生产     │
+                    │  (文案→素材→配音  │
+                    │   →剪辑→合成)     │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │   矩阵分发发布     │
+                    │  8平台 × N账号    │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │   数据自动回收     │  ← 定时拉取各平台数据
+                    │  • 播放量         │
+                    │  • 点赞数         │
+                    │  • 收藏数         │
+                    │  • 评论数+内容    │
+                    │  • 转发/分享      │
+                    │  • 粉丝增长       │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │   数据分析复盘     │  ← 数据分析 Agent
+                    │  • 各平台对比      │
+                    │  • 账号组对比      │
+                    │  • 视频类型分析    │
+                    │  • 最佳发布时间    │
+                    │  • 爆款预测       │
+                    │  • AI改进建议     │
+                    └────────┬─────────┘
+                             │
+              ┌──────────────┴──────────────┐
+              ▼                             ▼
+     ┌──────────────┐            ┌──────────────────┐
+     │  数据看板展示  │            │  反馈到创意Agent   │
+     │  (可视化图表)  │            │  优化下次视频策略   │
+     └──────────────┘            └──────────────────┘</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>3. 数据看板核心指标</h3>
+</div>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="metric1">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>视频级数据</h3>
+      <p>单条视频的播放量、完播率、点赞、收藏、评论、转发、弹幕数，分平台查看，评论内容NLP分析</p>
+    </div>
+  </div>
+  <div class="option" data-choice="metric2">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>账号级数据</h3>
+      <p>每个账号的粉丝增长趋势、总获赞、总播放、活跃度评分、健康度检查（限流/异常标记）</p>
+    </div>
+  </div>
+  <div class="option" data-choice="metric3">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>矩阵级数据</h3>
+      <p>跨账号跨平台汇总对比、账号组排行、爆款识别、矩阵总流量、ROI预估</p>
+    </div>
+  </div>
+  <div class="option" data-choice="metric4">
+    <div class="letter">4</div>
+    <div class="content">
+      <h3>AI 洞察 & 建议</h3>
+      <p>自动总结热门话题趋势、竞品分析、内容缺口发现、标题/封面优化建议、最佳发布时间推荐</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>4. 完整系统架构总览 (V4)</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:13px;">
+    <tr style="background:#1e1e2e;color:#cdd6f4;">
+      <th style="padding:8px;border:1px solid #45475a;">层级</th>
+      <th style="padding:8px;border:1px solid #45475a;">模块</th>
+      <th style="padding:8px;border:1px solid #45475a;">核心功能</th>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">🎨 前端UI</td>
+      <td style="padding:8px;border:1px solid #45475a;">蜂群可视化 + 管理面板</td>
+      <td style="padding:8px;border:1px solid #45475a;">科技感深色主题、Agent对话窗口、手动/自动切换、数据看板图表</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">⚙️ 蜂群引擎</td>
+      <td style="padding:8px;border:1px solid #45475a;">CEO + 10个子Agent</td>
+      <td style="padding:8px;border:1px solid #45475a;">任务调度、进度督促、消息传递、协同工作</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">🎬 视频流水线</td>
+      <td style="padding:8px;border:1px solid #45475a;">端到端视频制作</td>
+      <td style="padding:8px;border:1px solid #45475a;">文案→素材→配音→字幕→转场→合成→预览</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">🤖 AI模型层</td>
+      <td style="padding:8px;border:1px solid #45475a;">NVIDIA优先 + 多云降级</td>
+      <td style="padding:8px;border:1px solid #45475a;">文本/图片/语音/视频生成API统一封装</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">📤 发布层</td>
+      <td style="padding:8px;border:1px solid #45475a;">矩阵分发引擎</td>
+      <td style="padding:8px;border:1px solid #45475a;">8平台 × N账号、定时/即时发布、账号管理</td>
+    </tr>
+    <tr>
+      <td style="padding:8px;border:1px solid #45475a;">📊 数据层</td>
+      <td style="padding:8px;border:1px solid #45475a;">数据回收 + 分析复盘</td>
+      <td style="padding:8px;border:1px solid #45475a;">多平台数据拉取、NLP评论分析、AI洞察建议、闭环优化</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p><strong>确认：</strong> 矩阵账号 + 数据复盘闭环的设计满足你需求吗？确认后我们进入蜂群引擎核心的详细设计。</p>
+</div>

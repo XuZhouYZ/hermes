@@ -1,0 +1,124 @@
+<h2>Hermes 蜂群系统 — 更新架构 V2</h2>
+<p class="subtitle">根据新需求更新：NVIDIA优先模型策略、更多发布平台、自动/手动双模式</p>
+
+<div class="section">
+  <h3>1. 云模型策略：NVIDIA 优先</h3>
+  <div class="mockup">
+    <div class="mockup-header">模型路由策略</div>
+    <div class="mockup-body">
+      <pre style="font-size:12px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+用户请求 → 模型路由层
+              │
+              ├─ NVIDIA NIM 可用？
+              │   ├─ 文本生成 → NVIDIA Llama/Nemotron/DeepSeek (免费)
+              │   ├─ 图片生成 → NVIDIA Sana/Flux (免费)
+              │   ├─ 语音 TTS → NVIDIA FastPitch 等 (免费)
+              │   └─ 视频处理 → NVIDIA Cosmos (免费)
+              │
+              └─ NVIDIA 不可用/不支持？
+                  ├─ 文本 → DeepSeek / 通义千问 / 智谱 GLM
+                  ├─ 图片 → 通义万相 / 百度文心一格
+                  ├─ 语音 → 火山引擎 TTS / Azure TTS
+                  └─ 视频 → 阿里云视频 AI / 剪映 API</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>2. 发布平台矩阵</h3>
+  <div class="mockup">
+    <div class="mockup-header">支持平台</div>
+    <div class="mockup-body">
+      <pre style="font-size:12px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+┌─────────┐ ┌─────────┐ ┌─────────┐ ┌──────────┐
+│ B站     │ │ 抖音    │ │ YouTube │ │ 微信公众号 │
+│ bilibili│ │ Douyin  │ │ YouTube │ │ WeChat    │
+└─────────┘ └─────────┘ └─────────┘ └──────────┘
+┌─────────┐ ┌─────────┐ ┌─────────┐
+│ 今日头条 │ │ 快手    │ │ 西瓜视频 │
+│Toutiao  │ │Kuaishou │ │  Xigua   │
+└─────────┘ └─────────┘ └─────────┘</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>3. 双模式架构：自动 / 手动</h3>
+  <div class="mockup">
+    <div class="mockup-header">一键切换：Auto Agent ↔ 手动控制</div>
+    <div class="mockup-body">
+      <pre style="font-size:12px;line-height:1.5;margin:0;background:#1e1e2e;color:#cdd6f4;padding:16px;border-radius:8px;white-space:pre;font-family:Consolas,monospace;">
+┌─────────────────────────────────────────────┐
+│         管理面板顶部                         │
+│  ┌──────────────────────────────┐           │
+│  │  🤖 自动 Agent 模式  │ OFF ⬜ │  ← 一键开关 │
+│  │  ✋ 手动控制模式      │ ON  🟢 │           │
+│  └──────────────────────────────┘           │
+└─────────────────────────────────────────────┘
+         │
+         ├── 自动模式 (Agent ON)
+         │   • CEO Agent 调度蜂群
+         │   • AI 自动生成所有素材
+         │   • 自动执行全流程
+         │   • 可手动上传素材覆盖
+         │
+         └── 手动模式 (Agent OFF)
+             • 停用 Agent 蜂群调度
+             • 手动操作每一步：
+               ① 撰写/编辑文案
+               ② 上传/选择素材 (图片/视频/音频)
+               ③ 选择配音音色
+               ④ 配置字幕样式
+               ⑤ 设置转场/背景音乐
+               ⑥ 预览效果
+               ⑦ 选择发布平台
+               ⑧ 手动点击发布</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>4. 后端管理面板功能清单</h3>
+</div>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="panel1">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>素材管理</h3>
+      <p>手动上传图片/视频/音频/文案脚本，素材库浏览、标签分类、检索</p>
+    </div>
+  </div>
+  <div class="option" data-choice="panel2">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>视频编辑器</h3>
+      <p>手动分步操作：文案编辑 → 素材选择 → 配音配置 → 字幕调整 → 转场背景 → 预览 → 发布</p>
+    </div>
+  </div>
+  <div class="option" data-choice="panel3">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>任务管理</h3>
+      <p>所有视频任务列表、状态追踪、自动/手动标识、历史记录、失败重试</p>
+    </div>
+  </div>
+  <div class="option" data-choice="panel4">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>数据看板</h3>
+      <p>视频产量统计、平台发布状态、Agent调用次数、模型API用量、成本统计</p>
+    </div>
+  </div>
+  <div class="option" data-choice="panel5">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>发布管理</h3>
+      <p>平台账号管理、发布队列、定时发布、发布状态追踪、跨平台一键分发</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p><strong>确认问题：</strong> 以上架构更新准确反映了你的需求吗？有什么需要修改的？确认后我们进入第一个子系统（蜂群引擎核心）的详细设计。</p>
+</div>
