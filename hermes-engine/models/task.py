@@ -29,6 +29,7 @@ class Task(BaseModel):
     status: TaskStatus = TaskStatus.PENDING
     priority: TaskPriority = TaskPriority.NORMAL
     progress: float = 0.0
+    payload: dict = {}
     assigned_to: str | None = None
     parent_task_id: str | None = None
     deadline: datetime | None = None

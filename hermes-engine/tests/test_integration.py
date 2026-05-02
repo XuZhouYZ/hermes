@@ -132,3 +132,34 @@ async def test_ceo_agent_publishes_plan():
 
     plan_msgs = [m for m in bus.messages if m.event_type == EventType.CEO_PLAN]
     assert len(plan_msgs) == 1
+
+
+@pytest.mark.asyncio
+async def test_editor_dual_track_cloud_and_capcut():
+    """EditorAgent switches between cloud (FFmpeg) and capcut based on edit_mode."""
+    bus = FakeBus()
+    editor_agent = EditorAgent()
+    editor_agent.set_bus(bus)
+
+    task_cloud = Task(title="视频剪辑", payload={"edit_mode": "cloud"})
+    cloud_result = await editor_agent.execute(task_cloud)
+    assert cloud_result["editor"] == "ffmpeg"
+    assert cloud_result["edit_mode"] == "cloud"
+
+    task_capcut = Task(title="视频剪辑", payload={"edit_mode": "capcut", "template_id": "tmpl-1"})
+    capcut_result = await editor_agent.execute(task_capcut)
+    assert capcut_result["editor"] == "capcut"
+    assert capcut_result["edit_mode"] == "capcut"
+
+
+@pytest.mark.asyncio
+async def test_editor_dual_track_defaults_to_cloud():
+    """When no edit_mode specified, EditorAgent defaults to cloud."""
+    bus = FakeBus()
+    editor_agent = EditorAgent()
+    editor_agent.set_bus(bus)
+
+    task = Task(title="测试视频")
+    result = await editor_agent.execute(task)
+    assert result["edit_mode"] == "cloud"
+    assert result["editor"] == "ffmpeg"
