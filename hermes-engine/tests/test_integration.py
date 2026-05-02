@@ -183,3 +183,83 @@ async def test_editor_dual_track_defaults_to_cloud():
     result = await editor_agent.execute(task)
     assert result["edit_mode"] == "cloud"
     assert result["editor"] == "ffmpeg"
+
+
+@pytest.mark.asyncio
+async def test_pipeline_runner_integration():
+    """Full integration: CEO → PipelineRunner → sub-agents execute with heartbeats."""
+    bus = FakeBus()
+
+    ceo = CEOAgent()
+    ceo.set_bus(bus)
+
+    task = Task(title="Docker入门视频")
+    result = await ceo.execute(task)
+    assert result["status"] == "planned"
+
+    start_msgs = [m for m in bus.messages if m.event_type == EventType.PIPELINE_START]
+    assert len(start_msgs) == 1
+    assert start_msgs[0].payload["parent_task_id"] == task.id
+
+    assign_msgs = [m for m in bus.messages if m.event_type == EventType.TASK_ASSIGN]
+    assert len(assign_msgs) >= 1
+
+    phase1_assign = [m for m in assign_msgs if m.target == "script_writer"]
+    assert len(phase1_assign) == 1
+    subtask = Task(**phase1_assign[0].payload["task"])
+
+    script_agent = ScriptWriterAgent()
+    script_agent.set_bus(bus)
+    script_result = await script_agent.execute(subtask)
+
+    hb_msgs = [m for m in bus.messages if m.event_type == EventType.SUBTASK_HEARTBEAT]
+    assert len(hb_msgs) >= 3
+
+    complete_msg = Message(
+        event_type=EventType.TASK_COMPLETE,
+        source="script_writer",
+        target="runner",
+        payload={"task_id": subtask.id, "result": script_result},
+    )
+    await ceo.runner.on_subtask_complete(complete_msg)
+
+    assign_msgs_after = [m for m in bus.messages if m.event_type == EventType.TASK_ASSIGN]
+    assigned_after = {m.target for m in assign_msgs_after}
+    assert "script_writer" in assigned_after
+    assert "voice" in assigned_after or "designer" in assigned_after
+
+    status_msgs = [m for m in bus.messages if m.event_type == EventType.PIPELINE_STATUS]
+    assert len(status_msgs) >= 1
+
+
+@pytest.mark.asyncio
+async def test_pipeline_escalation_flow():
+    """Test that runner escalates to CEO after retries exhausted."""
+    bus = FakeBus()
+
+    from pipeline.runner import PipelineRunner
+    from pipeline.config import PipelineConfig
+
+    config = PipelineConfig(max_retries=2)
+    runner = PipelineRunner(config=config)
+    runner.set_bus(bus)
+
+    subtask = Task(title="脚本", assigned_to="script_writer", parent_task_id="p1")
+    await runner.start_pipeline(parent_task_id="p1", subtasks=[subtask])
+
+    for retry in range(3):
+        fail_msg = Message(
+            event_type=EventType.SUBTASK_FAILED,
+            source="script_writer",
+            target="runner",
+            payload={
+                "task_id": subtask.id,
+                "retry_count": retry,
+                "error": "AI model timeout",
+            },
+        )
+        await runner.on_subtask_failed(fail_msg)
+
+    escalate_msgs = [m for m in bus.messages if m.event_type == EventType.RUNNER_ESCALATE]
+    assert len(escalate_msgs) >= 1
+    assert escalate_msgs[0].target == "ceo"
