@@ -12,6 +12,34 @@ from swarm.roles.project_manager import ProjectManagerAgent
 from swarm.roles.developer import DeveloperAgent
 from swarm.roles.generalist import GeneralistAgent
 from api.app_factory import create_app
+from cloud.router import ModelRouter
+from cloud.providers.nvidia_nim import NvidiaNIMProvider
+from cloud.providers.deepseek import DeepSeekProvider
+from cloud.providers.tongyi import TongyiProvider
+from cloud.providers.zhipu import ZhipuProvider
+from cloud.providers.volcengine_tts import VolcengineTTSProvider
+from cloud.providers.azure_tts import AzureTTSProvider
+
+
+def create_router():
+    router = ModelRouter()
+
+    # Text providers: NVIDIA NIM -> DeepSeek -> Tongyi -> Zhipu
+    router.register_text(NvidiaNIMProvider())
+    router.register_text(DeepSeekProvider())
+    router.register_text(TongyiProvider())
+    router.register_text(ZhipuProvider())
+
+    # Image providers: NVIDIA NIM -> Tongyi
+    router.register_image(NvidiaNIMProvider())
+    router.register_image(TongyiProvider())
+
+    # Speech providers: NVIDIA NIM -> Volcengine -> Azure
+    router.register_speech(NvidiaNIMProvider())
+    router.register_speech(VolcengineTTSProvider())
+    router.register_speech(AzureTTSProvider())
+
+    return router
 
 
 def create_full_app():
@@ -28,7 +56,8 @@ def create_full_app():
     registry.register(ProjectManagerAgent())
     registry.register(DeveloperAgent())
     registry.register(GeneralistAgent())
-    return create_app(hermes, ceo, registry)
+    router = create_router()
+    return create_app(hermes, ceo, registry, router)
 
 
 app = create_full_app()

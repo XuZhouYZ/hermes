@@ -36,6 +36,14 @@ async def get_mode(request: Request):
     return {"mode": hermes.mode_manager.current_mode.value}
 
 
+@router.get("/models/health")
+async def model_health(request: Request):
+    router = request.app.state.router
+    if router is None:
+        return {"error": "ModelRouter not configured"}
+    return router.provider_counts
+
+
 @router.get("/agents")
 async def list_agents(request: Request):
     registry = request.app.state.registry

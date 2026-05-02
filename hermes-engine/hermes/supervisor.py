@@ -79,19 +79,15 @@ class Supervisor:
 
         return None
 
-    def urge(self, task: Task, bus) -> None:
+    async def urge(self, task: Task, bus) -> None:
         """Check *task* and publish a ``HERMES_URGE`` message on *bus* if an
         action is required.
-
-        The message is published synchronously (the bus is expected to handle
-        any async transport internally).  Callers that need async behaviour
-        should call :meth:`urge_async` instead.
         """
         action = self.check(task)
         if action is None:
             return
 
-        self._publish_urge(task, action, bus)
+        await self._publish_urge_async(task, action, bus)
 
     async def urge_async(self, task: Task, bus) -> None:
         """Async variant of :meth:`urge` that awaits the bus publish."""

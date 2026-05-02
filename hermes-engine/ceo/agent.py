@@ -24,6 +24,7 @@ class CEOAgent(BaseAgent):
                 target="hermes",
                 payload={
                     "task_id": task.id,
+                    "parent_task_id": task.id,
                     "subtask_count": len(subtasks),
                     "subtask_ids": [st.id for st in subtasks],
                 }

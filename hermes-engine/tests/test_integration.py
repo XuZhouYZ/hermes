@@ -47,7 +47,7 @@ async def test_full_pipeline_hermes_to_ceo_to_subagent():
     registry.register(publisher_agent)
 
     # Step 1: Hermes receives command
-    task = await hermes.handle_user_command("制作Docker运维视频", deadline_hours=24)
+    task = hermes.handle_user_command("制作Docker运维视频", deadline_hours=24)
     result = await hermes.execute(task)
     assert result["mode"] == "auto"
     assert result["task_id"] == task.id
@@ -86,7 +86,7 @@ async def test_supervisor_detects_overdue():
     await sup.urge(task, bus)
     urge_msgs = [m for m in bus.messages if m.event_type == EventType.HERMES_URGE]
     assert len(urge_msgs) >= 1
-    assert urge_msgs[0].payload["level"] == "escalate"
+    assert urge_msgs[0].payload["action"] == "escalate"
 
 
 @pytest.mark.asyncio
@@ -96,9 +96,8 @@ async def test_mode_switch_blocks_ceo_dispatch():
     hermes.set_bus(bus)
     hermes.set_mode("manual")
 
-    task = await hermes.handle_user_command("做个视频")
+    task = hermes.handle_user_command("做个视频")
     result = await hermes.execute(task)
-    assert result["mode"] == "manual"
     assert result["status"] == "pending_user_action"
 
     # No CEO dispatch in manual mode

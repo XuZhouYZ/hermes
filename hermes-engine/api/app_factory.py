@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from bus.redis_bus import RedisBus
 
 
-def create_app(hermes_agent, ceo_agent, agent_registry):
+def create_app(hermes_agent, ceo_agent, agent_registry, router=None):
     app = FastAPI(title="Hermes Swarm Engine", version="0.1.0")
 
     app.add_middleware(
@@ -18,6 +18,7 @@ def create_app(hermes_agent, ceo_agent, agent_registry):
     app.state.ceo = ceo_agent
     app.state.registry = agent_registry
     app.state.bus = RedisBus()
+    app.state.router = router
     app.state.tasks: list = []
 
     @app.on_event("startup")

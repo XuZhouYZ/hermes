@@ -89,6 +89,7 @@ def test_supervisor_check_below_80_returns_none():
 
 
 def test_supervisor_urge_publishes_when_needed():
+    import asyncio
     sup = Supervisor()
     task = Task(
         title="快过期任务",
@@ -96,7 +97,7 @@ def test_supervisor_urge_publishes_when_needed():
         created_at=datetime.utcnow() - timedelta(hours=2),
     )
     bus = AsyncMock()
-    sup.urge(task, bus)
+    asyncio.run(sup.urge(task, bus))
     assert bus.publish.called
     call_args = bus.publish.call_args[0][0]
     assert call_args.event_type == EventType.HERMES_URGE
@@ -104,10 +105,11 @@ def test_supervisor_urge_publishes_when_needed():
 
 
 def test_supervisor_urge_noop_when_no_deadline():
+    import asyncio
     sup = Supervisor()
     task = Task(title="无期限")
     bus = AsyncMock()
-    sup.urge(task, bus)
+    asyncio.run(sup.urge(task, bus))
     assert not bus.publish.called
 
 

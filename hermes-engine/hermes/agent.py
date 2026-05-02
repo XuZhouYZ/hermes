@@ -101,8 +101,10 @@ class HermesAgent(BaseAgent):
     # Mode management
     # ------------------------------------------------------------------
 
-    def set_mode(self, mode: SystemMode) -> None:
+    def set_mode(self, mode: SystemMode | str) -> None:
         """Switch the system to *mode* (AUTO or MANUAL)."""
+        if not isinstance(mode, SystemMode):
+            mode = SystemMode(mode.lower())
         self.mode_manager.switch(mode)
         logger.info("Hermes mode switched to %s", mode.value)
 
