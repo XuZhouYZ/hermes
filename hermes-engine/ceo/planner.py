@@ -2,14 +2,17 @@ from models.task import Task
 
 
 class CEPlanner:
-    """Breaks down a high-level video task into specialised subtasks."""
+    """Breaks down a high-level video task into phase-ordered subtasks."""
 
     PIPELINE_STEPS = [
+        # Phase 0: script first (blocks everything)
         ("script_writer", "[文案]"),
-        ("creative", "[创意]"),
-        ("designer", "[素材]"),
+        # Phase 1: voice + designer run in parallel after script
         ("voice", "[配音]"),
+        ("designer", "[封面]"),
+        # Phase 2: editor after voice + designer
         ("editor", "[剪辑]"),
+        # Phase 3: publisher after editor
         ("publisher", "[发布]"),
     ]
 

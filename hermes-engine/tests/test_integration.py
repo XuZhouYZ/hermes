@@ -9,6 +9,7 @@ from swarm.roles.script_writer import ScriptWriterAgent
 from swarm.roles.voice import VoiceAgent
 from swarm.roles.editor import EditorAgent
 from swarm.roles.publisher import PublisherAgent
+from swarm.roles.designer import DesignerAgent
 
 
 class FakeBus:
@@ -41,10 +42,13 @@ async def test_full_pipeline_hermes_to_ceo_to_subagent():
     editor_agent.set_bus(bus)
     publisher_agent = PublisherAgent()
     publisher_agent.set_bus(bus)
+    designer_agent = DesignerAgent()
+    designer_agent.set_bus(bus)
     registry.register(script_agent)
     registry.register(voice_agent)
     registry.register(editor_agent)
     registry.register(publisher_agent)
+    registry.register(designer_agent)
 
     # Step 1: Hermes receives command
     task = hermes.handle_user_command("制作Docker运维视频", deadline_hours=24)
@@ -57,17 +61,34 @@ async def test_full_pipeline_hermes_to_ceo_to_subagent():
     assert len(task_create_msgs) == 1
     assert task_create_msgs[0].target == "ceo"
 
-    # Step 3: CEO breaks down and assigns
-    await ceo.on_task_assign(task)
+    # Step 3: CEO breaks down and starts pipeline via Runner
+    ceo_result = await ceo.execute(task)
     plan_msgs = [m for m in bus.messages if m.event_type == EventType.CEO_PLAN]
     assert len(plan_msgs) >= 1
 
+    # Pipeline Runner dispatched (phase-parallel, phase 0 = script_writer only)
+    pipeline_msgs = [m for m in bus.messages if m.event_type == EventType.PIPELINE_START]
+    assert len(pipeline_msgs) == 1
+
     assign_msgs = [m for m in bus.messages if m.event_type == EventType.TASK_ASSIGN]
     assigned_roles = {m.target for m in assign_msgs}
-    assert "script_writer" in assigned_roles
-    assert "voice" in assigned_roles
-    assert "editor" in assigned_roles
-    assert "publisher" in assigned_roles
+    assert "script_writer" in assigned_roles  # Phase 0 dispatched immediately
+
+    # Step 4: Complete script_writer → Phase 1 (voice + designer) should dispatch
+    script_subtask_id = ceo.active_plans[task.id][0].id
+    complete_msg = Message(
+        event_type=EventType.TASK_COMPLETE,
+        source="script_writer",
+        target="runner",
+        payload={"task_id": script_subtask_id, "result": {"status": "draft"}},
+    )
+    await ceo.runner.on_subtask_complete(complete_msg)
+
+    # Now phase 1 roles should be assigned
+    assign_msgs_after = [m for m in bus.messages if m.event_type == EventType.TASK_ASSIGN]
+    assigned_after = {m.target for m in assign_msgs_after}
+    assert "voice" in assigned_after
+    assert "designer" in assigned_after
 
 
 @pytest.mark.asyncio

@@ -17,6 +17,17 @@ class EventType(str, Enum):
     TASK_BLOCKED = "task:blocked"
     TASK_TIMEOUT = "task:timeout"
     BUS_BROADCAST = "bus:broadcast"
+    # Pipeline events
+    PIPELINE_START = "pipeline:start"
+    PIPELINE_STATUS = "pipeline:status"
+    PIPELINE_COMPLETE = "pipeline:complete"
+    SUBTASK_HEARTBEAT = "subtask:heartbeat"
+    SUBTASK_FAILED = "subtask:failed"
+    RUNNER_URGE = "runner:urge"
+    RUNNER_RETRY = "runner:retry"
+    RUNNER_ESCALATE = "runner:escalate"
+    CEO_OVERRIDE = "ceo:override"
+    RESULT_NOTIFY = "result:notify"
 
 
 class Message(BaseModel):

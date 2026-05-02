@@ -3,8 +3,10 @@ from models.task import Task
 
 class CEOScheduler:
     PIPELINE_ORDER = [
-        "script_writer", "creative", "designer",
-        "voice", "editor", "publisher",
+        "script_writer",       # Phase 0
+        "voice", "designer",   # Phase 1 (parallel)
+        "editor",              # Phase 2
+        "publisher",           # Phase 3
     ]
 
     def determine_order(self, subtasks: list[Task]) -> list[Task]:

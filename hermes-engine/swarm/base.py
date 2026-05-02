@@ -106,6 +106,23 @@ class BaseAgent:
         await self._bus.publish(msg)
         logger.info("Agent %s requested help for task %s", self._info.name, task_id)
 
+    async def send_heartbeat(self, task_id: str, progress: float, stage_desc: str = "") -> None:
+        """Publish a SUBTASK_HEARTBEAT event to the Runner."""
+        if self._bus is None:
+            return
+        msg = Message(
+            event_type=EventType.SUBTASK_HEARTBEAT,
+            source=self._info.role.value,
+            target="runner",
+            payload={
+                "task_id": task_id,
+                "progress": progress,
+                "stage": stage_desc or f"{self._info.name} executing",
+            },
+        )
+        await self._bus.publish(msg)
+        logger.debug("Heartbeat from %s: %.1f%%", self._info.name, progress)
+
     async def deliver(self, task_id: str, result: dict) -> None:
         """Publish a TASK_COMPLETE event and set the agent back to IDLE."""
         self._info.status = AgentStatus.IDLE

@@ -54,7 +54,7 @@ def test_scheduler_parallel_groups():
 
 @pytest.mark.asyncio
 async def test_ceo_agent_breakdown_and_assign():
-    """Verify that CEOAgent breaks down a task and publishes plan + assignments."""
+    """Verify that CEOAgent breaks down a task and publishes plan + starts pipeline."""
     from ceo.agent import CEOAgent
     from models.message import Message, EventType
 
@@ -65,16 +65,17 @@ async def test_ceo_agent_breakdown_and_assign():
             sent_messages.append(msg)
 
     agent = CEOAgent()
-    agent.set_bus(FakeBus())
+    bus = FakeBus()
+    agent.set_bus(bus)
 
     task = Task(title="制作视频")
     result = await agent.execute(task)
 
     plan_msgs = [m for m in sent_messages if m.event_type == EventType.CEO_PLAN]
-    assign_msgs = [m for m in sent_messages if m.event_type == EventType.TASK_ASSIGN]
+    pipeline_msgs = [m for m in sent_messages if m.event_type == EventType.PIPELINE_START]
 
     assert len(plan_msgs) == 1
-    assert len(assign_msgs) >= 4
+    assert len(pipeline_msgs) == 1
     assert plan_msgs[0].payload["parent_task_id"] == task.id
     assert result["status"] == "planned"
 
