@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 from sqlalchemy import Column, String, Text, Integer, Float, Boolean, DateTime, Index
@@ -26,7 +26,7 @@ class TaskRecord(Base):
     progress = Column(Float, nullable=False, default=0.0)
     result = Column(Text, nullable=True)
     error_message = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    created_at = Column(DateTime, nullable=False, default=datetime.now(timezone.utc))
     started_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
     deadline = Column(DateTime, nullable=True)
@@ -46,7 +46,7 @@ class AgentSnapshot(Base):
     status = Column(String, nullable=False, default="idle")
     current_task_id = Column(String, nullable=True)
     capabilities = Column(Text, nullable=False, default="[]")
-    snapshot_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    snapshot_at = Column(DateTime, nullable=False, default=datetime.now(timezone.utc))
 
     __table_args__ = (
         Index("ix_agent_role_snapshot", "role", "snapshot_at"),
@@ -62,7 +62,7 @@ class PipelineEvent(Base):
     source = Column(String, nullable=False)
     target = Column(String, nullable=False)
     payload = Column(Text, nullable=False, default="{}")
-    timestamp = Column(DateTime, nullable=False, default=datetime.utcnow)
+    timestamp = Column(DateTime, nullable=False, default=datetime.now(timezone.utc))
 
     __table_args__ = (
         Index("ix_pipeline_parent_type", "parent_task_id", "event_type"),
@@ -78,7 +78,7 @@ class ApiUsageLog(Base):
     model_name = Column(String, nullable=False)
     tokens_used = Column(Integer, nullable=False, default=0)
     success = Column(Boolean, nullable=False, default=True)
-    called_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    called_at = Column(DateTime, nullable=False, default=datetime.now(timezone.utc))
     error_msg = Column(Text, nullable=True)
     duration_ms = Column(Integer, nullable=False, default=0)
 
