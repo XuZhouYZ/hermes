@@ -57,7 +57,15 @@ def create_full_app():
     registry.register(DeveloperAgent())
     registry.register(GeneralistAgent())
     router = create_router()
-    return create_app(hermes, ceo, registry, router)
+    app = create_app(hermes, ceo, registry, router)
+
+    # Wire DB writer into agents and router
+    db_writer = app.state.db_writer
+    hermes.set_db(db_writer)
+    ceo.set_db(db_writer)
+    router.set_db(db_writer)
+
+    return app
 
 
 app = create_full_app()

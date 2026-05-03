@@ -32,6 +32,10 @@ class HermesAgent(BaseAgent):
         self.supervisor = Supervisor()
         self.mode_manager = ModeManager()
         self._active_tasks: list[Task] = []
+        self._db = None
+
+    def set_db(self, db_writer) -> None:
+        self._db = db_writer
 
     # ------------------------------------------------------------------
     # Core execution -- decides dispatch based on current mode
@@ -47,6 +51,8 @@ class HermesAgent(BaseAgent):
         """
         # Register as active so the supervisor can track it.
         self._active_tasks.append(task)
+        if self._db:
+            await self._db.save_task(task)
 
         if self.mode_manager.is_manual:
             logger.info("Manual mode -- task %s held for user action", task.id)
@@ -156,6 +162,8 @@ class HermesAgent(BaseAgent):
         logger.info(
             "Hermes dispatched task %s (%s) to CEO", task.id, task.title
         )
+        if self._db:
+            await self._db.update_task_status(task.id, "in_progress", task.progress)
         return {
             "status": "dispatched",
             "task_id": task.id,
