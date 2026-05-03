@@ -1,4 +1,5 @@
 import logging
+import time
 
 from cloud.base import BaseProvider
 from cloud.types import (
@@ -21,10 +22,14 @@ class ModelRouter:
     provider.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, db_writer=None) -> None:
         self._text_providers: list[BaseProvider] = []
         self._image_providers: list[BaseProvider] = []
         self._speech_providers: list[BaseProvider] = []
+        self._db = db_writer
+
+    def set_db(self, db_writer) -> None:
+        self._db = db_writer
 
     # -- registration --------------------------------------------------
 
@@ -50,22 +55,89 @@ class ModelRouter:
     # -- dispatch ------------------------------------------------------
 
     async def generate_text(self, request: TextRequest) -> TextResult:
+        start = time.monotonic()
         for p in self._text_providers:
             if await p.health_check():
                 logger.info("ModelRouter: text -> %s", p.provider_name)
-                return await p.generate_text(request)
+                try:
+                    result = await p.generate_text(request)
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="text",
+                            model_name=result.model,
+                            tokens_used=result.tokens_used,
+                            success=True,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                        )
+                    return result
+                except Exception as e:
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="text",
+                            model_name="unknown",
+                            success=False,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                            error=str(e),
+                        )
+                    raise
         raise RuntimeError("No text provider available")
 
     async def generate_image(self, request: ImageRequest) -> ImageResult:
+        start = time.monotonic()
         for p in self._image_providers:
             if await p.health_check():
                 logger.info("ModelRouter: image -> %s", p.provider_name)
-                return await p.generate_image(request)
+                try:
+                    result = await p.generate_image(request)
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="image",
+                            model_name=result.model,
+                            success=True,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                        )
+                    return result
+                except Exception as e:
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="image",
+                            model_name="unknown",
+                            success=False,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                            error=str(e),
+                        )
+                    raise
         raise RuntimeError("No image provider available")
 
     async def generate_speech(self, request: SpeechRequest) -> SpeechResult:
+        start = time.monotonic()
         for p in self._speech_providers:
             if await p.health_check():
                 logger.info("ModelRouter: speech -> %s", p.provider_name)
-                return await p.generate_speech(request)
+                try:
+                    result = await p.generate_speech(request)
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="speech",
+                            model_name=getattr(result, "model", "unknown"),
+                            success=True,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                        )
+                    return result
+                except Exception as e:
+                    if self._db:
+                        await self._db.save_api_usage(
+                            provider=p.provider_name,
+                            model_type="speech",
+                            model_name="unknown",
+                            success=False,
+                            duration_ms=int((time.monotonic() - start) * 1000),
+                            error=str(e),
+                        )
+                    raise
         raise RuntimeError("No speech provider available")

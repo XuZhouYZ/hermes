@@ -16,14 +16,23 @@ class CEOAgent(BaseAgent):
         self.active_plans: dict[str, list[Task]] = {}
         self.runner = PipelineRunner(config=config)
         self._pipeline_results: dict[str, dict] = {}
+        self._db = None
 
     def set_bus(self, bus) -> None:
         super().set_bus(bus)
         self.runner.set_bus(bus)
 
+    def set_db(self, db_writer) -> None:
+        self._db = db_writer
+        self.runner.set_db(db_writer)
+
     async def execute(self, task: Task) -> dict:
         subtasks = self.planner.breakdown(task)
         self.active_plans[task.id] = subtasks
+
+        if self._db:
+            for st in subtasks:
+                await self._db.save_task(st)
 
         if self._bus:
             plan_msg = Message(

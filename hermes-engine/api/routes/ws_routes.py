@@ -1,4 +1,5 @@
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+import json
 
 router = APIRouter(prefix="/ws", tags=["websocket"])
 
@@ -16,7 +17,6 @@ class ConnectionManager:
             self.active_connections.remove(ws)
 
     async def broadcast(self, message: dict):
-        import json
         for conn in self.active_connections:
             try:
                 await conn.send_text(json.dumps(message, default=str))
@@ -25,6 +25,7 @@ class ConnectionManager:
 
 
 manager = ConnectionManager()
+dashboard_manager = ConnectionManager()
 
 
 @router.websocket("")
@@ -36,3 +37,13 @@ async def websocket_endpoint(ws: WebSocket):
             await ws.send_text('{"echo": "' + data + '"}')
     except WebSocketDisconnect:
         manager.disconnect(ws)
+
+
+@router.websocket("/dashboard")
+async def dashboard_websocket(ws: WebSocket):
+    await dashboard_manager.connect(ws)
+    try:
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        dashboard_manager.disconnect(ws)

@@ -19,9 +19,10 @@ PIPELINE_PHASES = [
 
 
 class PipelineRunner:
-    def __init__(self, config: PipelineConfig | None = None) -> None:
+    def __init__(self, config: PipelineConfig | None = None, db_writer=None) -> None:
         self.config = config or PipelineConfig()
         self._bus = None
+        self._db = db_writer
         self._active_pipelines: dict[str, PipelineStatus] = {}
         self._subtask_map: dict[str, str] = {}  # subtask_id -> parent_task_id
         self._last_heartbeat: dict[str, datetime] = {}
@@ -29,6 +30,9 @@ class PipelineRunner:
 
     def set_bus(self, bus) -> None:
         self._bus = bus
+
+    def set_db(self, db_writer) -> None:
+        self._db = db_writer
 
     # -- Public API --------------------------------------------------------
 
@@ -310,4 +314,6 @@ class PipelineRunner:
     async def _publish(self, msg: Message) -> None:
         if self._bus is not None:
             await self._bus.publish(msg)
+        if self._db is not None:
+            await self._db.save_pipeline_event(msg)
         logger.info("PipelineRunner published %s → %s", msg.event_type.value, msg.target)

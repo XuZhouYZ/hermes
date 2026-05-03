@@ -17,9 +17,10 @@ class ModeRequest(BaseModel):
 async def send_command(req: CommandRequest, request: Request):
     hermes = request.app.state.hermes
     bus = request.app.state.bus
+    db_writer = request.app.state.db_writer
     hermes.set_bus(bus)
     task = await hermes.handle_user_command(req.command, req.deadline_hours)
-    request.app.state.tasks.append(task)
+    await db_writer.save_task(task)
     return await hermes.execute(task)
 
 

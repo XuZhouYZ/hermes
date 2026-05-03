@@ -263,3 +263,66 @@ async def test_pipeline_escalation_flow():
     escalate_msgs = [m for m in bus.messages if m.event_type == EventType.RUNNER_ESCALATE]
     assert len(escalate_msgs) >= 1
     assert escalate_msgs[0].target == "ceo"
+
+
+@pytest.mark.asyncio
+async def test_task_persisted_to_db():
+    """Verify that creating a task via Hermes writes to DB."""
+    from db.database import get_engine, get_session_factory, init_db
+    from db.crud import DBWriter
+    from db.models import TaskRecord
+    from sqlalchemy import select
+
+    engine = get_engine("sqlite+aiosqlite:///:memory:")
+    sf = get_session_factory(engine)
+    await init_db(engine)
+
+    db = DBWriter(sf)
+    bus = FakeBus()
+
+    hermes = HermesAgent()
+    hermes.set_bus(bus)
+    hermes.set_db(db)
+
+    task = hermes.handle_user_command("制作Docker视频")
+    await hermes.execute(task)
+
+    async with sf() as session:
+        result = await session.execute(select(TaskRecord).where(TaskRecord.id == task.id))
+        record = result.scalar_one_or_none()
+        assert record is not None
+        assert record.title == "制作Docker视频"
+
+    await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_pipeline_event_persisted():
+    """Verify that pipeline events are written to DB."""
+    from db.database import get_engine, get_session_factory, init_db
+    from db.crud import DBWriter
+    from db.models import PipelineEvent
+    from sqlalchemy import select
+
+    engine = get_engine("sqlite+aiosqlite:///:memory:")
+    sf = get_session_factory(engine)
+    await init_db(engine)
+
+    db = DBWriter(sf)
+    bus = FakeBus()
+
+    ceo = CEOAgent()
+    ceo.set_bus(bus)
+    ceo.set_db(db)
+
+    task = Task(title="集成测试视频")
+    await ceo.execute(task)
+
+    async with sf() as session:
+        result = await session.execute(
+            select(PipelineEvent).where(PipelineEvent.parent_task_id == task.id)
+        )
+        events = result.scalars().all()
+        assert len(events) >= 1
+
+    await engine.dispose()
