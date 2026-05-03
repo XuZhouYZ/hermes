@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from bus.redis_bus import RedisBus
+from db.database import get_engine, get_session_factory, init_db
+from db.crud import DBWriter
 
 
 def create_app(hermes_agent, ceo_agent, agent_registry, router=None):
@@ -19,15 +21,21 @@ def create_app(hermes_agent, ceo_agent, agent_registry, router=None):
     app.state.registry = agent_registry
     app.state.bus = RedisBus()
     app.state.router = router
-    app.state.tasks: list = []
+
+    db_engine = get_engine()
+    app.state.db_engine = db_engine
+    app.state.db_session_factory = get_session_factory(db_engine)
+    app.state.db_writer = DBWriter(app.state.db_session_factory)
 
     @app.on_event("startup")
     async def startup():
         await app.state.bus.connect()
+        await init_db(app.state.db_engine)
 
     @app.on_event("shutdown")
     async def shutdown():
         await app.state.bus.close()
+        await app.state.db_engine.dispose()
 
     from api.routes.hermes_routes import router as hermes_router
     from api.routes.task_routes import router as task_router
