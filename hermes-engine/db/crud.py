@@ -17,6 +17,13 @@ class DBWriter:
         self._sf = session_factory
         self._ws = ws_manager
 
+    def set_ws_manager(self, ws_manager) -> None:
+        self._ws = ws_manager
+
+    async def _broadcast(self, msg_type: str, data: dict) -> None:
+        if self._ws:
+            await self._ws.broadcast({"type": msg_type, **data})
+
     async def save_task(self, task) -> None:
         async with self._sf() as session:
             existing = await session.get(TaskRecord, task.id)
@@ -82,6 +89,9 @@ class DBWriter:
             if status == "in_progress" and record.started_at is None:
                 record.started_at = datetime.now(timezone.utc)
             await session.commit()
+        await self._broadcast("task_update", {
+            "task_id": task_id, "status": status, "progress": progress,
+        })
 
     async def save_pipeline_event(self, msg) -> None:
         async with self._sf() as session:
@@ -99,6 +109,11 @@ class DBWriter:
             )
             session.add(event)
             await session.commit()
+        await self._broadcast("pipeline_event", {
+            "parent_task_id": msg.payload.get("parent_task_id", ""),
+            "event_type": msg.event_type.value if hasattr(msg.event_type, "value") else str(msg.event_type),
+            "source": msg.source,
+        })
 
     async def save_api_usage(
         self,
@@ -122,6 +137,11 @@ class DBWriter:
             )
             session.add(log)
             await session.commit()
+        if not success:
+            await self._broadcast("alert", {
+                "alert_type": "api_failure",
+                "message": f"{provider} {model_name} failed: {error}",
+            })
 
     async def save_agent_snapshot(self, agents: list) -> None:
         async with self._sf() as session:
@@ -144,3 +164,12 @@ class DBWriter:
                 )
                 session.add(snap)
             await session.commit()
+        await self._broadcast("agent_status", {
+            "agents": [
+                {
+                    "name": a.name,
+                    "status": a.status.value if hasattr(a.status, "value") else str(a.status),
+                }
+                for a in agents
+            ],
+        })
