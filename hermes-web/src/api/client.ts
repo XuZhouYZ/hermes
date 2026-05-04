@@ -124,6 +124,7 @@ export interface TaskItem {
   priority: string;
   assigned_to: string | null;
   progress: number;
+  parent_task_id: string | null;
   created_at: string;
 }
 
