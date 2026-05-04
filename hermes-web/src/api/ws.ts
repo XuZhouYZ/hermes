@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 type EventCallback = (data: unknown) => void;
 
 export class DashboardWS {
@@ -93,3 +95,10 @@ export class DashboardWS {
 }
 
 export const dashboardWS = new DashboardWS();
+
+export function useWebSocket(type: string, callback: (data: unknown) => void): void {
+  useEffect(() => {
+    dashboardWS.on(type, callback);
+    return () => { dashboardWS.off(type, callback); };
+  }, [type, callback]);
+}
