@@ -1,18 +1,41 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { Spin } from 'antd';
+import Layout from './components/Layout';
+
+const TaskSummary = lazy(() => import('./pages/TaskSummary'));
+const AgentStatus = lazy(() => import('./pages/AgentStatus'));
+const PipelineMonitor = lazy(() => import('./pages/PipelineMonitor'));
+const ApiUsage = lazy(() => import('./pages/ApiUsage'));
+const Alerts = lazy(() => import('./pages/Alerts'));
+const CostAnalysis = lazy(() => import('./pages/CostAnalysis'));
+const CommandPanel = lazy(() => import('./pages/CommandPanel'));
+
+function PageLoader() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 200 }}>
+      <Spin size="large" />
+    </div>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/tasks" replace />} />
-        <Route path="/tasks" element={<div>TaskSummary</div>} />
-        <Route path="/agents" element={<div>AgentStatus</div>} />
-        <Route path="/pipeline" element={<div>PipelineMonitor</div>} />
-        <Route path="/api-usage" element={<div>ApiUsage</div>} />
-        <Route path="/alerts" element={<div>Alerts</div>} />
-        <Route path="/cost" element={<div>CostAnalysis</div>} />
-        <Route path="/command" element={<div>CommandPanel</div>} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Navigate to="/tasks" replace />} />
+            <Route path="/tasks" element={<TaskSummary />} />
+            <Route path="/agents" element={<AgentStatus />} />
+            <Route path="/pipeline" element={<PipelineMonitor />} />
+            <Route path="/api-usage" element={<ApiUsage />} />
+            <Route path="/alerts" element={<Alerts />} />
+            <Route path="/cost" element={<CostAnalysis />} />
+            <Route path="/command" element={<CommandPanel />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }

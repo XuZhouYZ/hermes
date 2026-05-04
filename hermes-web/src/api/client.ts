@@ -116,3 +116,21 @@ export interface CostItem {
   tokens: number;
   estimated_cost: number;
 }
+
+export interface TaskItem {
+  id: string;
+  title: string;
+  status: string;
+  priority: string;
+  assigned_to: string | null;
+  progress: number;
+  created_at: string;
+}
+
+export function useTasks(status?: string) {
+  const query = status ? `?status=${status}` : '';
+  return useSWR<{ tasks: TaskItem[] }>(
+    `/tasks${query}`,
+    fetcher,
+  );
+}
