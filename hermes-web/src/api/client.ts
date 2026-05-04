@@ -134,3 +134,55 @@ export function useTasks(status?: string) {
     fetcher,
   );
 }
+
+export interface TaskDetail {
+  id: string;
+  title: string;
+  description: string;
+  status: string;
+  priority: string;
+  progress: number;
+  assigned_to: string | null;
+  parent_task_id: string | null;
+  deadline: string | null;
+  result: string | null;
+  error_message: string | null;
+  created_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
+export interface AgentDetail {
+  name: string;
+  role: string;
+  status: string;
+  current_task_id: string | null;
+  capabilities: string;
+  last_heartbeat: string | null;
+}
+
+export function useTask(taskId: string | null) {
+  return useSWR<{ task: TaskDetail }>(
+    taskId ? `/tasks/${taskId}` : null,
+    fetcher,
+  );
+}
+
+export async function postTaskAction(taskId: string, action: 'retry' | 'cancel'): Promise<unknown> {
+  const res = await fetch(`${API_BASE}/tasks/${taskId}/${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
+  if (!res.ok) throw new Error(`Task action failed: ${res.status}`);
+  return res.json();
+}
+
+export async function postTaskPriority(taskId: string, priority: string): Promise<unknown> {
+  const res = await fetch(`${API_BASE}/tasks/${taskId}/priority`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ priority }),
+  });
+  if (!res.ok) throw new Error(`Priority change failed: ${res.status}`);
+  return res.json();
+}
