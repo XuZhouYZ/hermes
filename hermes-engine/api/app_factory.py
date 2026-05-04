@@ -32,10 +32,12 @@ def create_app(hermes_agent, ceo_agent, agent_registry, router=None):
     from api.routes.hermes_routes import router as hermes_router
     from api.routes.task_routes import router as task_router
     from api.routes.ws_routes import router as ws_router
+    from api.routes.task_action_routes import router as task_action_router
 
     app.include_router(hermes_router)
     app.include_router(task_router)
     app.include_router(ws_router)
+    app.include_router(task_action_router)
 
     @app.get("/health")
     async def health():
