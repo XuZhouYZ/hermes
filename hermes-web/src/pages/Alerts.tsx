@@ -1,4 +1,4 @@
-import { List, Tag, Typography, Badge, Card, message } from 'antd';
+import { List, Tag, Typography, Badge, Card, App } from 'antd';
 import { useCallback, useState } from 'react';
 import { useAlerts } from '../api/client';
 import { useWebSocket } from '../api/ws';
@@ -20,6 +20,7 @@ export default function Alerts() {
   const { data } = useAlerts();
   const [liveAlerts, setLiveAlerts] = useState<AlertItem[]>([]);
   const allAlerts = [...liveAlerts, ...(data?.alerts ?? [])];
+  const { message } = App.useApp();
 
   const onAlert = useCallback((msg: unknown) => {
     const m = msg as AlertItem;
